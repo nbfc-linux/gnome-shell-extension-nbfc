@@ -13,7 +13,8 @@ pacman -Sy
 
 pacman -S --noconfirm --needed \
   git \
-  base-devel
+  base-devel \
+  gnome-shell
 
 # makepkg refuses root and the PKGBUILD pulls its sources from GitHub, so
 # everything runs as nobody against a fresh clone in /tmp.

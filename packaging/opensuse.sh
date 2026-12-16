@@ -19,6 +19,14 @@ export PATH="$(ruby -r rubygems -e 'print Gem.user_dir')/bin:$PATH"
 
 type fpm || {
   gem install --user-install fpm
+
+  # Ruby 4.0 on openSUSE ships user executables suffixed with the ruby
+  # flavor (fpm.ruby4.0); add a plain-named alias for PATH lookup.
+  GEM_BIN="$(ruby -r rubygems -e 'print Gem.user_dir')/bin"
+  SUFFIXED=$(ls "$GEM_BIN"/fpm.* 2>/dev/null | head -n1)
+  if [ -n "$SUFFIXED" ]; then
+    ln -sf "$SUFFIXED" "$GEM_BIN/fpm"
+  fi
 }
 
 VERSION=$("$SOURCE/get_version.sh")
