@@ -29,17 +29,17 @@ user:
 ## Prebuilt packages
 
 - Debian:
-  - [Download Latest Version v0.1.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/v0.1.0/debian-gnome-shell-extension-nbfc_0.1.0_all.deb)
-  - Install package: `sudo apt install ./debian-gnome-shell-extension-nbfc_0.1.0_all.deb`
+  - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.0.0/debian-gnome-shell-extension-nbfc_1.0.0_all.deb)
+  - Install package: `sudo apt install ./debian-gnome-shell-extension-nbfc_1.0.0_all.deb`
 - Fedora:
-  - [Download Latest Version v0.1.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/v0.1.0/fedora-gnome-shell-extension-nbfc-0.1.0-1.noarch.rpm)
-  - Install package: `sudo dnf install ./fedora-gnome-shell-extension-nbfc-0.1.0-1.noarch.rpm`
+  - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.0.0/fedora-gnome-shell-extension-nbfc-1.0.0-1.noarch.rpm)
+  - Install package: `sudo dnf install ./fedora-gnome-shell-extension-nbfc-1.0.0-1.noarch.rpm`
 - openSUSE:
-  - [Download Latest Version v0.1.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/v0.1.0/opensuse-gnome-shell-extension-nbfc-0.1.0-1.noarch.rpm)
-  - Install package: `sudo zypper install ./opensuse-gnome-shell-extension-nbfc-0.1.0-1.noarch.rpm`
+  - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.0.0/opensuse-gnome-shell-extension-nbfc-1.0.0-1.noarch.rpm)
+  - Install package: `sudo zypper install ./opensuse-gnome-shell-extension-nbfc-1.0.0-1.noarch.rpm`
 - Arch Linux:
-  - [Download Latest Version v0.1.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/v0.1.0/arch-linux-gnome-shell-extension-nbfc-git-0.1.0-1-any.pkg.tar.zst)
-  - Install package: `sudo pacman -U ./arch-linux-gnome-shell-extension-nbfc-git-0.1.0-1-any.pkg.tar.zst`
+  - [Download Latest Version 1.0.0](https://github.com/nbfc-linux/gnome-shell-extension-nbfc/releases/download/1.0.0/arch-linux-gnome-shell-extension-nbfc-git-1.0.0-1-any.pkg.tar.zst)
+  - Install package: `sudo pacman -U ./arch-linux-gnome-shell-extension-nbfc-git-1.0.0-1-any.pkg.tar.zst`
 
 ## License
 
