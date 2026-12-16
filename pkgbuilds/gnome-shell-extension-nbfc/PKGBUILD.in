@@ -3,7 +3,7 @@
 pkgname=gnome-shell-extension-nbfc
 pkgver=%TAG%
 pkgrel=1
-pkgdesc="GNOME Shell extension for NBFC-Linux fan control"
+pkgdesc="GNOME Shell extension for NBFC-Linux"
 arch=('any')
 url="https://github.com/nbfc-linux/gnome-shell-extension-nbfc"
 depends=('gnome-shell')

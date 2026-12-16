@@ -12,6 +12,7 @@ grep -i suse /etc/os-release || {
 }
 
 zypper -n --gpg-auto-import-keys install --no-recommends \
+  make \
   ruby \
   rpm-build
 
@@ -35,14 +36,9 @@ cd "$SOURCE"
 
 rm -rf "$DEST_DIR"
 
-mkdir -p "$DEST_DIR/usr/share/gnome-shell/extensions/nbfc-linux@localhost"
+make -C "$SOURCE" install DESTDIR="$DEST_DIR"
 
-cp "$SOURCE/metadata.json" \
-   "$SOURCE/extension.js" \
-   "$SOURCE/service.js" \
-   "$SOURCE/README.md" \
-   "$SOURCE/LICENSE" \
-   "$DEST_DIR/usr/share/gnome-shell/extensions/nbfc-linux@localhost"
+rm -f "$SOURCE"/gnome-shell-extension-nbfc-*.rpm
 
 fpm -s dir -t rpm \
   -n gnome-shell-extension-nbfc \
@@ -50,7 +46,7 @@ fpm -s dir -t rpm \
   -a noarch \
   --license "GPL-3.0-or-later" \
   --maintainer "Benjamin Abendroth (braph93@gmx.de)" \
-  --description "GNOME Shell extension for NBFC-Linux fan control" \
+  --description "GNOME Shell extension for NBFC-Linux" \
   --depends "gnome-shell" \
   --prefix / \
   -C "$DEST_DIR" \

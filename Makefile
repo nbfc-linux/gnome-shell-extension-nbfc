@@ -17,4 +17,7 @@ uninstall:
 clean:
 	rm -rf __pycache__ tools/__pycache__
 
+README.md: README.md.in
+	./tools/update_readme.py README.md.in > README.md
+
 .PHONY: all install uninstall clean
