@@ -1,0 +1,7 @@
+{
+    "uuid": "nbfc-linux@localhost",
+    "name": "NBFC Linux",
+    "description": "Show and control NBFC-Linux fan speeds from the top panel.",
+    "version": "0.1.0",
+    "shell-version": ["45", "46", "47", "48", "49", "50", "51"]
+}
