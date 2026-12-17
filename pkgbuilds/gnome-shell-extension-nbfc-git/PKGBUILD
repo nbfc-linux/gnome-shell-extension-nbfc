@@ -10,6 +10,8 @@ url="https://github.com/nbfc-linux/gnome-shell-extension-nbfc"
 makedepends=('git')
 depends=('gnome-shell')
 license=('GPL-3.0-or-later')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
 source=("${_pkgname}::git+${url}.git")
 sha256sums=('SKIP')
 
