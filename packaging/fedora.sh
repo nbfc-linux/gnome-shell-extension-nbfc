@@ -1,47 +1,77 @@
 #!/bin/bash
 
-DEST_DIR=/tmp/gnome-shell-extension-nbfc.build
-
 set -e
 
-SOURCE="$(cd "$(dirname "$0")/.." && pwd)"
+REPO=https://github.com/nbfc-linux/gnome-shell-extension-nbfc
+SRC_DIR=/tmp/gnome-shell-extension-nbfc
+OUT_DIR="/root/$(basename "$0" .sh)/packages"
 
-cat /etc/fedora-release || {
-  echo "Not on fedora";
-  exit 1
-}
+osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
+[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
+. "$osr"
+case " ${ID:-} ${ID_LIKE:-} " in
+  *fedora*) ;;
+  *) echo "Not on fedora"; exit 1 ;;
+esac
 
-dnf install -y \
-  make \
-  ruby \
-  rpm-build
+dnf install -y --setopt=install_weak_deps=False git make rpm-build
 
-export PATH="$(ruby -r rubygems -e 'print Gem.user_dir')/bin:$PATH"
+rm -rf "$SRC_DIR"
 
-type fpm || {
-  gem install --user-install fpm
-}
+git clone "$REPO" "$SRC_DIR"
 
-VERSION=$("$SOURCE/get_version.sh")
+VERSION="$("$SRC_DIR/get_version.sh")"
 
-cd "$SOURCE"
+BUILD_DIR=/tmp/gnome-shell-extension-nbfc.rpm
 
-rm -rf "$DEST_DIR"
+rm -rf "$BUILD_DIR"
 
-make -C "$SOURCE" install DESTDIR="$DEST_DIR"
+mkdir -p "$BUILD_DIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 
-rm -f "$SOURCE"/gnome-shell-extension-nbfc-*.rpm
+tar -czf "$BUILD_DIR/SOURCES/gnome-shell-extension-nbfc-$VERSION.tar.gz" \
+  -C "$SRC_DIR" --transform "s,^\./,gnome-shell-extension-nbfc-$VERSION/," --exclude .git --exclude __pycache__ .
 
-fpm -s dir -t rpm \
-  -n gnome-shell-extension-nbfc \
-  -v "$VERSION" \
-  -a noarch \
-  --license "GPL-3.0-or-later" \
-  --maintainer "Benjamin Abendroth (braph93@gmx.de)" \
-  --description "GNOME Shell extension for NBFC-Linux" \
-  --depends "gnome-shell" \
-  --prefix / \
-  -C "$DEST_DIR" \
-  usr
+cat > "$BUILD_DIR/SPECS/gnome-shell-extension-nbfc.spec" <<'EOF'
+Name: gnome-shell-extension-nbfc
+Version: @VERSION@
+Release: 1
+Summary: GNOME Shell extension for NBFC-Linux
+License: GPL-3.0-or-later
+URL: https://github.com/nbfc-linux/gnome-shell-extension-nbfc
+Packager: Benjamin Abendroth <braph93@gmx.de>
+BuildArch: noarch
+Requires: gnome-shell
+Source0: gnome-shell-extension-nbfc-@VERSION@.tar.gz
 
-dnf install -y ./gnome-shell-extension-nbfc-*.rpm
+%description
+GNOME Shell extension for NBFC-Linux
+
+%prep
+%setup -q
+
+%install
+make install DESTDIR=%{buildroot}
+
+%files
+%{_datadir}/gnome-shell/extensions/nbfc-linux@localhost/*
+EOF
+
+sed -i \
+  -e "s|@VERSION@|$VERSION|g" \
+  "$BUILD_DIR/SPECS/gnome-shell-extension-nbfc.spec"
+
+cat >> "$BUILD_DIR/SPECS/gnome-shell-extension-nbfc.spec" <<EOF
+%changelog
+* $(LC_ALL=C date '+%a %b %d %Y') Benjamin Abendroth <braph93@gmx.de> - $VERSION-1
+- Update to $VERSION
+EOF
+
+rpmbuild --define "_topdir $BUILD_DIR" -bb "$BUILD_DIR/SPECS/gnome-shell-extension-nbfc.spec"
+
+rm -rf "$OUT_DIR"
+
+mkdir -p "$OUT_DIR"
+
+cp "$BUILD_DIR"/RPMS/noarch/gnome-shell-extension-nbfc-$VERSION-1.noarch.rpm "$OUT_DIR/"
+
+dnf install -y "$OUT_DIR"/gnome-shell-extension-nbfc-*.rpm

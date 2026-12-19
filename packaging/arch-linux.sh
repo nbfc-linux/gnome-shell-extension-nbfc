@@ -2,32 +2,37 @@
 
 set -e
 
-SOURCE="$(cd "$(dirname "$0")/.." && pwd)"
+REPO=https://github.com/nbfc-linux/gnome-shell-extension-nbfc
+OUT_DIR="/root/$(basename "$0" .sh)/packages"
 
-grep -i "arch linux" /etc/os-release || {
-  echo "Not on Arch Linux";
-  exit 1
-}
+osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
+[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
+. "$osr"
+case " ${ID:-} ${ID_LIKE:-} " in
+  *arch*) ;;
+  *) echo "Not on arch"; exit 1 ;;
+esac
 
 pacman -Sy
 
 pacman -S --noconfirm --needed \
   git \
-  base-devel \
-  gnome-shell
+  base-devel
 
-# makepkg refuses root and the PKGBUILD pulls its sources from GitHub, so
-# everything runs as nobody against a fresh clone in /tmp.
-rm -rf /tmp/nbfc-arch-src
+rm -rf /tmp/gnome-shell-extension-nbfc
 
-runuser -u nobody -- git clone https://github.com/nbfc-linux/gnome-shell-extension-nbfc /tmp/nbfc-arch-src
+runuser -u nobody -- git clone "$REPO" /tmp/gnome-shell-extension-nbfc
 
-cd /tmp/nbfc-arch-src/pkgbuilds/gnome-shell-extension-nbfc-git
+cd /tmp/gnome-shell-extension-nbfc/pkgbuilds/gnome-shell-extension-nbfc-git
 
-runuser -u nobody -- makepkg -f
+runuser -u nobody -- makepkg -d
 
-PACKAGE=$(ls | grep pkg.tar.zst | grep -v debug)
+PKG=$(ls | grep pkg.tar.zst | grep -v debug)
 
-cp "$PACKAGE" "$SOURCE"
+rm -rf "$OUT_DIR"
 
-pacman -U --noconfirm "$PACKAGE"
+mkdir -p "$OUT_DIR"
+
+cp "$PKG" "$OUT_DIR/"
+
+pacman -U --noconfirm "$OUT_DIR/$PKG"

@@ -1,49 +1,99 @@
 #!/bin/bash
 
-DEST_DIR=/tmp/gnome-shell-extension-nbfc.build
-
 set -e
 
-SOURCE="$(cd "$(dirname "$0")/.." && pwd)"
+REPO=https://github.com/nbfc-linux/gnome-shell-extension-nbfc
+PROJECT=gnome-shell-extension-nbfc
+SRC_DIR=/tmp/gnome-shell-extension-nbfc
+OUT_DIR="/root/$(basename "$0" .sh)/packages"
 
-command -v apt-get >/dev/null || {
-  echo "Not on a Debian family distro";
-  exit 1
-}
+osr=/etc/os-release; [ -r "$osr" ] || osr=/usr/lib/os-release
+[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
+. "$osr"
+case " ${ID:-} ${ID_LIKE:-} " in
+  *debian*|*ubuntu*) ;;  # Mint 21: ID_LIKE=ubuntu without debian
+  *) echo "Not on debian"; exit 1 ;;
+esac
 
 apt update
 
-apt install -y \
-  make \
-  ruby \
-  binutils
+apt install -y --no-install-recommends \
+  ca-certificates \
+  git \
+  make
 
-export PATH="$(ruby -r rubygems -e 'print Gem.user_dir')/bin:$PATH"
+rm -rf "$SRC_DIR"
 
-type fpm || {
-  gem install --user-install fpm
-}
+git clone "$REPO" "$SRC_DIR"
 
-VERSION=$("$SOURCE/get_version.sh")
+VERSION="$("$SRC_DIR/get_version.sh")"
 
-cd "$SOURCE"
+BUILD_DIR=/tmp/gnome-shell-extension-nbfc.build
+
+rm -rf "$BUILD_DIR"
+
+make -C "$SRC_DIR" install DESTDIR="$BUILD_DIR"
+
+DEST_DIR=/tmp/gnome-shell-extension-nbfc.deb
 
 rm -rf "$DEST_DIR"
 
-make -C "$SOURCE" install DESTDIR="$DEST_DIR"
+mkdir -p "$DEST_DIR/DEBIAN" "$DEST_DIR/usr/share/doc/$PROJECT"
 
-rm -f "$SOURCE"/gnome-shell-extension-nbfc_*.deb
+cat > "$DEST_DIR/DEBIAN/control" <<'EOF'
+Package: gnome-shell-extension-nbfc
+Version: @VERSION@
+Architecture: all
+Maintainer: Benjamin Abendroth <braph93@gmx.de>
+Installed-Size: @INSTALLED_SIZE@
+Depends: gnome-shell
+Section: gnome
+Priority: optional
+Homepage: https://github.com/nbfc-linux/gnome-shell-extension-nbfc
+Description: GNOME Shell extension for NBFC-Linux
+EOF
 
-fpm -s dir -t deb \
-  -n gnome-shell-extension-nbfc \
-  -v "$VERSION" \
-  -a all \
-  --license "GPL-3.0-or-later" \
-  --maintainer "Benjamin Abendroth (braph93@gmx.de)" \
-  --description "GNOME Shell extension for NBFC-Linux" \
-  --depends "gnome-shell" \
-  --prefix / \
-  -C "$DEST_DIR" \
-  usr
+cp -a "$BUILD_DIR/usr" "$DEST_DIR/"
 
-apt install -y ./gnome-shell-extension-nbfc_*.deb
+cd "$DEST_DIR"
+
+mkdir -p "$DEST_DIR/usr/share/doc/gnome-shell-extension-nbfc"
+cat > "$DEST_DIR/usr/share/doc/gnome-shell-extension-nbfc/copyright" <<'EOF'
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: gnome-shell-extension-nbfc
+Source: https://github.com/nbfc-linux/gnome-shell-extension-nbfc
+
+Files: *
+Copyright: 2026 Benjamin Abendroth
+License: GPL-3+
+EOF
+
+BUILD_DATE=$(date +%F)
+cat > "$DEST_DIR/usr/share/doc/gnome-shell-extension-nbfc/changelog" <<EOF
+gnome-shell-extension-nbfc ($VERSION) stable; urgency=medium
+
+  * Package built on $BUILD_DATE.
+
+ -- Benjamin Abendroth <braph93@gmx.de>  $(date -R)
+EOF
+gzip -9 -n -f "$DEST_DIR/usr/share/doc/gnome-shell-extension-nbfc/changelog"
+
+# md5sums sorted bytewise (LC_ALL=C) like fpm/Ruby.
+(cd "$DEST_DIR" && find . -type f -not -path './DEBIAN/*' -printf '%P\n' | LC_ALL=C sort | while IFS= read -r f; do md5sum "$f"; done) > "$DEST_DIR/DEBIAN/md5sums"
+
+INSTALLED_SIZE=$(find "$DEST_DIR" -type f -not -path "$DEST_DIR/DEBIAN/*" -printf '%s\n' | awk '{s+=$1} END {printf "%d\n", s/1024}')
+
+sed -i \
+  -e "s|@VERSION@|$VERSION|g" \
+  -e "s|@INSTALLED_SIZE@|$INSTALLED_SIZE|g" \
+  "$DEST_DIR/DEBIAN/control"
+
+rm -rf "$OUT_DIR"
+
+mkdir -p "$OUT_DIR"
+
+PKG="$OUT_DIR/gnome-shell-extension-nbfc_${VERSION}_all.deb"
+
+dpkg-deb --build --root-owner-group -Zgzip "$DEST_DIR" "$PKG"
+
+apt install -y "$PKG"
