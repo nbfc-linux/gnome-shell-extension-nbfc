@@ -1,6 +1,8 @@
 #!/bin/bash
 
 set -e
+
+cd "$(dirname "$0")"
 export DEBIAN_FRONTEND=noninteractive
 
 REPO=https://github.com/nbfc-linux/gnome-shell-extension-nbfc
@@ -46,6 +48,9 @@ rm -rf "$DEST_DIR"
 
 mkdir -p "$DEST_DIR/DEBIAN" "$DEST_DIR/usr/share/doc/$PROJECT"
 
+# fix: lintian E: extended-description-is-empty -- the Description field below
+# gained an extended description (Debian Policy 3.4); dpkg control files must
+# not contain comment lines, hence this note lives outside the heredoc.
 cat > "$DEST_DIR/DEBIAN/control" <<'EOF'
 Package: gnome-shell-extension-nbfc
 Version: @VERSION@
@@ -57,6 +62,8 @@ Section: gnome
 Priority: optional
 Homepage: https://github.com/nbfc-linux/gnome-shell-extension-nbfc
 Description: GNOME Shell extension for NBFC-Linux
+ Shows and controls the fan speeds of the NBFC-Linux fan controller
+ daemon from the GNOME top panel.
 EOF
 
 cp -a "$BUILD_DIR/usr" "$DEST_DIR/"
@@ -103,3 +110,5 @@ PKG="$OUT_DIR/gnome-shell-extension-nbfc_${VERSION}_all.deb"
 dpkg-deb --build --root-owner-group -Zgzip "$DEST_DIR" "$PKG"
 
 apt install -y "$PKG"
+
+test -f /usr/share/gnome-shell/extensions/nbfc-linux@localhost/metadata.json

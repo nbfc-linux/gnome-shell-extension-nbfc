@@ -2,6 +2,8 @@
 
 set -e
 
+cd "$(dirname "$0")"
+
 REPO=https://github.com/nbfc-linux/gnome-shell-extension-nbfc
 SRC_DIR=/tmp/gnome-shell-extension-nbfc
 OUT_DIR="/root/$(basename "$0" .sh)/packages"
@@ -80,3 +82,5 @@ mkdir -p "$OUT_DIR"
 cp "$BUILD_DIR"/RPMS/noarch/gnome-shell-extension-nbfc-$VERSION-1.noarch.rpm "$OUT_DIR/"
 
 zypper -n install --allow-unsigned-rpm "$OUT_DIR"/gnome-shell-extension-nbfc-*.rpm
+
+test -f /usr/share/gnome-shell/extensions/nbfc-linux@localhost/metadata.json
