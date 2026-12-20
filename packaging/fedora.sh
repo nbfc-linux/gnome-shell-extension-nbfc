@@ -16,9 +16,14 @@ esac
 
 dnf install -y --setopt=install_weak_deps=False git make rpm-build
 
-rm -rf "$SRC_DIR"
-
-git clone "$REPO" "$SRC_DIR"
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC_DIR="$1"
+else
+  rm -rf "$SRC_DIR"
+  git clone "$REPO" "$SRC_DIR"
+fi
 
 VERSION="$("$SRC_DIR/get_version.sh")"
 

@@ -1,6 +1,7 @@
 #!/bin/bash
 
 set -e
+export DEBIAN_FRONTEND=noninteractive
 
 REPO=https://github.com/nbfc-linux/gnome-shell-extension-nbfc
 PROJECT=gnome-shell-extension-nbfc
@@ -22,9 +23,14 @@ apt install -y --no-install-recommends \
   git \
   make
 
-rm -rf "$SRC_DIR"
-
-git clone "$REPO" "$SRC_DIR"
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC_DIR="$1"
+else
+  rm -rf "$SRC_DIR"
+  git clone "$REPO" "$SRC_DIR"
+fi
 
 VERSION="$("$SRC_DIR/get_version.sh")"
 
