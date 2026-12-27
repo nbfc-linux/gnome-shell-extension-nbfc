@@ -55,14 +55,14 @@ const FanIcon = GObject.registerClass(class FanIcon extends St.DrawingArea {
 });
 
 // One menu row per fan: name, speed slider and auto toggle. Slider and toggle
-// stay in sync locally; every user change issues exactly one nbfc command.
+// stay in sync locally; every value change issues one nbfc command, including
+// every step of a drag (the resulting IPC flood is intentional).
 const FanRow = GObject.registerClass(class FanRow extends PopupBaseMenuItem {
     _init(fan, index, hooks) {
         super._init({activate: false});
         this._index = index;
         this._hooks = hooks;
         this._updating = false;
-        this._dragging = false;
 
         this._label = new St.Label({
             text: fan.Name ?? `Fan ${index}`,
@@ -72,16 +72,10 @@ const FanRow = GObject.registerClass(class FanRow extends PopupBaseMenuItem {
 
         this._slider = new Slider(this._fraction(fan));
         this._slider.y_align = Clutter.ActorAlign.CENTER;
-        this._slider.connect('drag-begin', () => {
-            this._dragging = true;
-        });
-        this._slider.connect('drag-end', () => {
-            this._dragging = false;
-            this._speedChanged();
-        });
+        // Every value change issues a command, including each step of a drag:
+        // one IPC call per drag event on purpose, no throttling.
         this._slider.connect('notify::value', () => {
-            if (!this._dragging)
-                this._speedChanged();
+            this._speedChanged();
         });
         this.add_child(this._slider);
 
