@@ -32,7 +32,10 @@ export function getStatus() {
 }
 
 export function setFanSpeed(index, speed) {
-    return run(['set', '--speed', String(speed), '--fan', String(index)]);
+    // Fan speed is whole percent (0-100, step 1); round defensively so a
+    // float can never reach the nbfc client.
+    const pct = Math.min(100, Math.max(0, Math.round(speed)));
+    return run(['set', '--speed', String(pct), '--fan', String(index)]);
 }
 
 export function setAuto(index) {

@@ -37,13 +37,18 @@ package. Usage and deliberate deviations: docstring of `fake/nbfc.py`.
 
 - `gnome-extensions enable nbfc-linux@localhost` succeeds; the extension loads
   without errors (check `journalctl` / Looking Glass, `lg`).
-- The top panel shows one entry per fan the daemon reports (`<name> <speed>%`,
-  or auto state) and it refreshes while the daemon state changes.
+- The top panel shows one row per fan the daemon reports (`#<index> <name>`,
+  current speed, temperature, slider, auto switch); the status is queried when
+  the popup opens, so changes from other frontends stay stale until the next
+  open.
 - Setting a fan speed from the extension reaches the daemon (verify with
-  `nbfc status` or the fake daemon's state).
-- Toggling auto mode per fan reaches the daemon and is reflected in the UI.
-- With the daemon stopped the extension reports offline/error instead of
-  crashing the shell, and recovers once the daemon is back.
+  `nbfc status` or the fake daemon's state); every drag step issues one
+  `nbfc set`, and dragging while auto is on turns auto off.
+- Toggling auto mode per fan reaches the daemon; the slider keeps the last
+  manual value instead of jumping to the actual speed.
+- With the daemon stopped the popup shows "NBFC-Linux not running" instead of
+  crashing the shell, and recovers once the daemon is back; a read-only
+  service shows "Service is read-only" with the controls still active.
 
 ## Display servers
 
